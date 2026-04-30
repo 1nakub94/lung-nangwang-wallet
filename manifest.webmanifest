@@ -1,0 +1,10 @@
+{
+  "name": "บัญชีรายรับจ่าย ลุง-นั๊งวัง",
+  "short_name": "ลุง-นั๊งวัง",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#172033",
+  "lang": "th",
+  "description": "เว็บแอปรายรับรายจ่ายสำหรับใช้ร่วมกันสองคน"
+}

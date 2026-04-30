@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>บัญชีรายรับจ่าย ลุง-นั๊งวัง</title>
+    <meta name="theme-color" content="#172033" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">บัญชีรายรับจ่าย</p>
+          <h1>ลุง-นั๊งวัง</h1>
+          <p class="storage-status" id="storageStatus">กำลังโหลดข้อมูล</p>
+        </div>
+        <button class="icon-button" id="resetDemoButton" title="ล้างข้อมูลทั้งหมด" aria-label="ล้างข้อมูล">
+          <span aria-hidden="true">↺</span>
+        </button>
+      </header>
+
+      <section class="month-strip" aria-label="เลือกเดือน">
+        <button class="icon-button" id="prevMonthButton" aria-label="เดือนก่อนหน้า">‹</button>
+        <div>
+          <p>เดือนที่ดูอยู่</p>
+          <strong id="currentMonthLabel"></strong>
+        </div>
+        <button class="icon-button" id="nextMonthButton" aria-label="เดือนถัดไป">›</button>
+      </section>
+
+      <section class="summary-grid" aria-label="สรุปรายเดือน">
+        <article class="summary-card balance">
+          <span>เงินคงเหลือ</span>
+          <strong id="balanceTotal">฿0</strong>
+        </article>
+        <article class="summary-card">
+          <span>รายรับ</span>
+          <strong class="income" id="incomeTotal">฿0</strong>
+        </article>
+        <article class="summary-card">
+          <span>รายจ่าย</span>
+          <strong class="expense" id="expenseTotal">฿0</strong>
+        </article>
+        <article class="summary-card">
+          <span>ค่าใช้จ่ายร่วม</span>
+          <strong id="sharedTotal">฿0</strong>
+        </article>
+      </section>
+
+      <section class="settlement-panel" aria-label="ยอดหารกัน">
+        <div>
+          <p class="section-kicker">หารกัน</p>
+          <h2 id="settlementTitle">ยังไม่มีรายการร่วม</h2>
+          <p id="settlementDetail">เพิ่มค่าใช้จ่ายร่วม แล้วระบบจะช่วยคำนวณให้อัตโนมัติ</p>
+        </div>
+        <button id="markSettledButton" class="secondary-button">เคลียร์แล้ว</button>
+      </section>
+
+      <section class="quick-form" aria-label="เพิ่มรายการ">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">บันทึกเร็ว</p>
+            <h2>เพิ่มรายการ</h2>
+          </div>
+        </div>
+
+        <form id="transactionForm">
+          <div class="segmented" role="group" aria-label="ประเภทรายการ">
+            <label>
+              <input type="radio" name="type" value="expense" checked />
+              <span>รายจ่าย</span>
+            </label>
+            <label>
+              <input type="radio" name="type" value="income" />
+              <span>รายรับ</span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>จำนวนเงิน</span>
+            <input id="amountInput" type="number" min="1" step="1" inputmode="decimal" placeholder="เช่น 420" required />
+          </label>
+
+          <label class="field">
+            <span>รายละเอียด</span>
+            <input id="noteInput" type="text" maxlength="50" placeholder="เช่น ข้าวเย็น, เงินเดือน" required />
+          </label>
+
+          <div class="form-row">
+            <label class="field">
+              <span>หมวดหมู่</span>
+              <select id="categoryInput"></select>
+            </label>
+
+            <label class="field">
+              <span>จ่ายโดย</span>
+              <select id="paidByInput">
+                <option value="me">ลุง</option>
+                <option value="partner">นั๊งวัง</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span>วันที่</span>
+              <input id="dateInput" type="date" required />
+            </label>
+
+            <label class="field">
+              <span>หารร่วมกัน</span>
+              <select id="sharedInput">
+                <option value="false">ไม่ใช่</option>
+                <option value="true">ใช่ 50/50</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="primary-button" type="submit">+ เพิ่มรายการ</button>
+        </form>
+      </section>
+
+      <section class="list-section" aria-label="รายการล่าสุด">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">รายการ</p>
+            <h2>เดือนนี้</h2>
+          </div>
+          <select id="filterInput" aria-label="กรองรายการ">
+            <option value="all">ทั้งหมด</option>
+            <option value="shared">เฉพาะที่หารกัน</option>
+            <option value="me">ฉันจ่าย</option>
+            <option value="partner">แฟนจ่าย</option>
+          </select>
+        </div>
+        <div id="transactionList" class="transaction-list"></div>
+      </section>
+
+      <section class="tools-section" aria-label="เครื่องมือข้อมูล">
+        <div>
+          <p class="section-kicker">ข้อมูล</p>
+          <h2>สำรองและย้ายข้อมูล</h2>
+        </div>
+        <div class="tool-buttons">
+          <button class="secondary-button" id="exportButton" type="button">Export</button>
+          <label class="secondary-button import-button">
+            Import
+            <input id="importInput" type="file" accept="application/json,.json" />
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <a href="#top" class="active">หน้าแรก</a>
+      <a href="#transactionForm">บันทึก</a>
+      <a href="#transactionList">รายการ</a>
+    </nav>
+
+    <script src="config.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
