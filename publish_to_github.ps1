@@ -17,6 +17,16 @@ try {
   gh auth login --hostname github.com --git-protocol https --web
 }
 
+try {
+  gh auth status | Out-Null
+} catch {
+  Write-Host ""
+  Write-Host "GitHub login did not finish yet." -ForegroundColor Red
+  Write-Host "Run this command first, complete the browser login, then run this script again:" -ForegroundColor Yellow
+  Write-Host "gh auth login --hostname github.com --git-protocol https --web" -ForegroundColor Cyan
+  exit 1
+}
+
 $owner = gh api user --jq ".login"
 Write-Host "GitHub user: $owner" -ForegroundColor Cyan
 
@@ -47,8 +57,13 @@ if (-not $repoExists) {
   gh repo create "$repoName" --public --description "$repoDescription" --source "." --remote "origin" --push
 } else {
   Write-Host "Repository already exists: $owner/$repoName" -ForegroundColor Yellow
-  $remote = git remote get-url origin 2>$null
-  if (-not $remote) {
+  $remote = ""
+  try {
+    $remote = git remote get-url origin
+  } catch {
+    $remote = ""
+  }
+  if ([string]::IsNullOrWhiteSpace($remote)) {
     git remote add origin "https://github.com/$owner/$repoName.git"
   }
   git push -u origin main
